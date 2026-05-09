@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    /* Only COLORS added - format same */
+    .current-weather-card {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        border-radius: 25px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    
+    .temp-large {
+        font-size: 4rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    
+    .forecast-box {
+        background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+        border-radius: 20px;
+        padding: 15px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        margin-bottom: 15px;
+        border: 1px solid #e8e8e8;
+        cursor: pointer;
+    }
+    
+    .forecast-box:hover {
+        transform: translateY(-5px);
+        background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+    }
+    
+    .forecast-box:active {
+        transform: scale(0.98);
+    }
+    
+    .hourly-box {
+        background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+        border-radius: 15px;
+        padding: 10px;
+        text-align: center;
+        display: inline-block;
+        margin: 5px;
+        width: 85px;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    
+    .hourly-box:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%);
+    }
+    
+    .hourly-box:active {
+        transform: scale(0.95);
+    }
+    
+    /* Stat boxes colors */
+    .stat-box {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        border-radius: 15px;
+        padding: 12px;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+    
+    .stat-icon {
+        font-size: 2rem;
+    }
+    
+    .stat-label {
+        font-size: 0.75rem;
+        color: #555;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    
+    .stat-unit {
+        font-size: 0.7rem;
+        color: #777;
+    }
+    
+    .alert-info {
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        border: none;
+        color: #1565c0;
+    }
+    
+    .card {
+        border-radius: 20px;
+        border: none;
+    }
+    
+    .card-header {
+        border-radius: 20px 20px 0 0;
+    }
+    
+    /* Popup animation */
+    @keyframes popupFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+</style>
+
+<!-- Weather Alerts -->
+{% if alerts %}
+    {% for alert in alerts %}
+        <div class="alert alert-{{ alert.type }} alert-dismissible fade show">
+            <i class="fas fa-exclamation-triangle"></i> {{ alert.message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<!-- Action Buttons -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="btn-group" role="group">
+            <a href="/toggle_unit" class="btn btn-primary">
+                <i class="fas fa-temperature-high"></i> Switch to {% if unit == 'celsius' %}°F{% else %}°C{% endif %}
+            </a>
+            <a href="/compare_weather" class="btn btn-success">
+                <i class="fas fa-chart-line"></i> Compare Cities
+            </a>
+            <a href="/export_forecast" class="btn btn-info">
+                <i class="fas fa-download"></i> Export CSV
+            </a>
+            <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#cityModal">
+                <i class="fas fa-map-marker-alt"></i> Change City
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Current Weather -->
+<div class="current-weather-card">
+    <div class="row">
+        <div class="col-md-5 text-center">
+            <h2><i class="fas fa-map-marker-alt"></i> {{ city }}, {{ current_weather.region }}</h2>
+            <div class="temp-large">{{ current_weather.current_temp }}°{% if unit == 'celsius' %}C{% else %}F{% endif %}</div>
+            <h4>{{ current_weather.weather_condition }}</h4>
+            <p><i class="fas fa-thermometer-half"></i> Feels like: {{ current_weather.feels_like }}°</p>
+            <p><i class="far fa-calendar-alt"></i> {{ current_weather.current_date }}</p>
+        </div>
+        <div class="col-md-7">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="stat-box">
+                        <div class="stat-icon">💧</div>
+                        <div class="stat-label">HUMIDITY</div>
+                        <div class="stat-value">{{ current_weather.current_humidity }}%</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-box">
+                        <div class="stat-icon">💨</div>
+                        <div class="stat-label">WIND</div>
+                        <div class="stat-value">{{ current_weather.wind_speed }} km/h</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-box">
+                        <div class="stat-icon">☔</div>
+                        <div class="stat-label">RAIN</div>
+                        <div class="stat-value">{{ current_weather.rain_probability }}%</div>
+                    </div>
+                </div>
+                <div class="col-md-4 mt-3">
+                    <div class="stat-box">
+                        <div class="stat-icon">☀️</div>
+                        <div class="stat-label">UV INDEX</div>
+                        <div class="stat-value">{{ current_weather.uv_index }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4 mt-3">
+                    <div class="stat-box">
+                        <div class="stat-icon">🌿</div>
+                        <div class="stat-label">AIR QUALITY</div>
+                        <div class="stat-value">{{ current_weather.air_quality }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4 mt-3">
+                    <div class="stat-box">
+                        <div class="stat-icon">🏔️</div>
+                        <div class="stat-label">ELEVATION</div>
+                        <div class="stat-value">{{ current_weather.elevation }}m</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sunrise & Sunset -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="stat-box">
+            <div class="stat-icon">🌅</div>
+            <div class="stat-label">SUNRISE</div>
+            <div class="stat-value">{{ current_weather.sunrise }}</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-box">
+            <div class="stat-icon">🌇</div>
+            <div class="stat-label">SUNSET</div>
+            <div class="stat-value">{{ current_weather.sunset }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Score & Clothing -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="stat-box" style="background: linear-gradient(135deg, #e8f5e9, #c8e6c9);">
+            <div class="stat-icon">🏃‍♂️</div>
+            <div class="stat-label">OUTDOOR ACTIVITY</div>
+            <div class="stat-value">{{ activity_score }}/100</div>
+            <div class="stat-unit">{{ activity_status }}</div>
+            <div class="small">{{ activity_suggestion }}</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-box" style="background: linear-gradient(135deg, #f3e5f5, #e1bee7);">
+            <div class="stat-icon">👕</div>
+            <div class="stat-label">WHAT TO WEAR</div>
+            <div class="stat-value" style="font-size: 1.2rem;">{{ clothing_outfit }}</div>
+            <div class="stat-unit">{{ clothing_accessories }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Weather Tip -->
+<div class="alert alert-info mb-4">
+    <i class="fas fa-lightbulb"></i> <strong>Weather Tip:</strong> {{ weather_tip }}
+</div>
+
+<!-- 7-Day Forecast - Click on any box for details -->
+<h3 class="mb-3"><i class="fas fa-calendar-week"></i> 7-Day Forecast <small style="font-size: 12px;">(Click on any box for details)</small></h3>
+<div class="row">
+    {% for day in forecast %}
+    <div class="col-md-3 mb-3">
+        <div class="forecast-box" onclick="showForecastPopup('{{ day.date }}', '{{ day.temp_max }}', '{{ day.temp_min }}', '{{ day.humidity }}', '{{ day.rain_chance }}', '{{ day.condition }}')">
+            <div class="fw-bold">{{ day.date }}</div>
+            <div class="my-2">
+                {% if 'Sunny' in day.condition %}☀️
+                {% elif 'Rain' in day.condition %}🌧️
+                {% elif 'Cloudy' in day.condition %}☁️
+                {% else %}🌤️{% endif %}
+            </div>
+            <div><span class="fw-bold">{{ day.temp_max }}°</span> / {{ day.temp_min }}°</div>
+            <div class="small">💧 {{ day.humidity }}% | ☔ {{ day.rain_chance }}%</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Hourly Forecast - Click on any box for details -->
+<h3 class="mb-3"><i class="fas fa-clock"></i> Hourly Forecast <small style="font-size: 12px;">(Click on any box for details)</small></h3>
+<div class="mb-4" style="overflow-x: auto; white-space: nowrap; padding-bottom: 10px;">
+    {% for hour in hourly %}
+    <div class="hourly-box" onclick="showHourlyPopup('{{ hour.time }}', '{{ hour.temp }}', '{{ hour.humidity }}')">
+        <div class="fw-bold">{{ hour.time }}</div>
+        <div>{{ hour.temp }}°</div>
+        <div class="small">💧 {{ hour.humidity }}%</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Favorite Cities -->
+{% if favorites %}
+<div class="card mt-3">
+    <div class="card-header bg-warning">
+        <i class="fas fa-star"></i> Your Favorite Cities
+    </div>
+    <div class="card-body">
+        {% for fav in favorites %}
+            <form method="POST" action="/change_city" style="display: inline;">
+                <input type="hidden" name="city" value="{{ fav }}">
+                <button class="btn btn-outline-primary m-1">{{ fav }}</button>
+            </form>
+            <a href="/remove_favorite/{{ fav }}" class="btn btn-danger btn-sm">✖</a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Add to Favorites -->
+<div class="card mt-3">
+    <div class="card-body">
+        <form method="POST" action="/add_favorite">
+            <div class="row">
+                <div class="col-md-8">
+                    <select name="city" class="form-control">
+                        {% for city_item in all_cities %}
+                            <option value="{{ city_item }}">{{ city_item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-warning w-100"><i class="fas fa-star"></i> Add to Favorites</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<a href="/logout" class="btn btn-danger mt-3"><i class="fas fa-sign-out-alt"></i> Logout</a>
+
+<!-- Change City Modal -->
+<div class="modal fade" id="cityModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-city"></i> Change City</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" action="/change_city">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Telangana</h6>
+                            {% for c, data in CITY_WEATHER_DATA.items() %}
+                                {% if data.region == 'Telangana' %}
+                                    <div class="form-check">
+                                        <input type="radio" name="city" value="{{ c }}" class="form-check-input"> {{ c }}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Andhra Pradesh</h6>
+                            {% for c, data in CITY_WEATHER_DATA.items() %}
+                                {% if data.region == 'Andhra Pradesh' %}
+                                    <div class="form-check">
+                                        <input type="radio" name="city" value="{{ c }}" class="form-check-input"> {{ c }}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-3">Change City</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Popups -->
+<script>
+    // Forecast Popup Function
+    function showForecastPopup(date, tempMax, tempMin, humidity, rainChance, condition) {
+        const windSpeed = "{{ current_weather.wind_speed }}";
+        const uvIndex = "{{ current_weather.uv_index }}";
+        
+        let weatherIcon = '🌤️';
+        if (condition.includes('Sunny')) weatherIcon = '☀️';
+        else if (condition.includes('Rain')) weatherIcon = '🌧️';
+        else if (condition.includes('Cloudy')) weatherIcon = '☁️';
+        
+        let tip = '';
+        if (tempMax > 35) tip = '☀️ Stay hydrated! Drink plenty of water.';
+        else if (rainChance > 50) tip = '☔ Carry an umbrella! Rain expected.';
+        else if (tempMax < 25) tip = '🧥 Light jacket recommended. Cool weather.';
+        else tip = '🌟 Perfect weather! Enjoy your day.';
+        
+        const popupHtml = `
+            <div id="weatherPopup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 30px; padding: 35px; max-width: 420px; width: 90%; color: white; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.3); animation: popupFadeIn 0.3s ease-out;">
+                    <span onclick="closePopup()" style="float: right; font-size: 32px; cursor: pointer; color: white; opacity: 0.8;">&times;</span>
+                    <h2 style="margin-top: 0;">📅 ${date}</h2>
+                    <div style="font-size: 4rem; margin: 15px 0;">${weatherIcon}</div>
+                    <div style="font-size: 2.8rem; font-weight: bold; margin: 10px 0;">${tempMax}° / ${tempMin}°</div>
+                    <div style="font-size: 1.1rem; opacity: 0.9;">${condition}</div>
+                    <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.2);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left;">
+                        <div><i class="fas fa-tint"></i> 💧 Humidity</div>
+                        <div><strong>${humidity}%</strong></div>
+                        <div><i class="fas fa-cloud-rain"></i> ☔ Rain Chance</div>
+                        <div><strong>${rainChance}%</strong></div>
+                        <div><i class="fas fa-wind"></i> 💨 Wind Speed</div>
+                        <div><strong>${windSpeed} km/h</strong></div>
+                        <div><i class="fas fa-sun"></i> ☀️ UV Index</div>
+                        <div><strong>${uvIndex}</strong></div>
+                    </div>
+                    <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.2);">
+                    <div style="background: rgba(255,255,255,0.15); border-radius: 15px; padding: 12px; margin-top: 10px;">
+                        <i class="fas fa-lightbulb" style="margin-right: 8px;"></i> ${tip}
+                    </div>
+                    <button onclick="closePopup()" style="margin-top: 25px; padding: 12px 35px; border: none; border-radius: 30px; background: white; color: #667eea; font-weight: bold; cursor: pointer; font-size: 1rem;">
+                        Close
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', popupHtml);
+    }
+    
+    // Hourly Popup Function
+    function showHourlyPopup(time, temp, humidity) {
+        let weatherIcon = '⏰';
+        let tip = '';
+        let hour = parseInt(time);
+        
+        if (hour >= 6 && hour < 12) {
+            weatherIcon = '🌅';
+            tip = 'Good morning! Start your day fresh.';
+        } else if (hour >= 12 && hour < 17) {
+            weatherIcon = '☀️';
+            if (temp > 35) tip = 'Hottest time of day! Stay indoors if possible.';
+            else tip = 'Perfect time for outdoor activities!';
+        } else if (hour >= 17 && hour < 20) {
+            weatherIcon = '🌤️';
+            tip = 'Beautiful evening! Great for a walk.';
+        } else {
+            weatherIcon = '🌙';
+            tip = 'Night time. Drive safely!';
+        }
+        
+        const popupHtml = `
+            <div id="weatherPopup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+                <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 30px; padding: 35px; max-width: 380px; width: 90%; color: white; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.3); animation: popupFadeIn 0.3s ease-out;">
+                    <span onclick="closePopup()" style="float: right; font-size: 32px; cursor: pointer; color: white; opacity: 0.8;">&times;</span>
+                    <h2 style="margin-top: 0;">⏰ ${time}</h2>
+                    <div style="font-size: 5rem; margin: 15px 0;">${weatherIcon}</div>
+                    <div style="font-size: 3rem; font-weight: bold; margin: 10px 0;">${temp}°</div>
+                    <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.2);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left;">
+                        <div><i class="fas fa-tint"></i> 💧 Humidity</div>
+                        <div><strong>${humidity}%</strong></div>
+                        <div><i class="fas fa-thermometer-half"></i> 🌡️ Temperature</div>
+                        <div><strong>${temp}°</strong></div>
+                    </div>
+                    <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.2);">
+                    <div style="background: rgba(255,255,255,0.15); border-radius: 15px; padding: 12px; margin-top: 10px;">
+                        <i class="fas fa-lightbulb" style="margin-right: 8px;"></i> ${tip}
+                    </div>
+                    <button onclick="closePopup()" style="margin-top: 25px; padding: 12px 35px; border: none; border-radius: 30px; background: white; color: #f5576c; font-weight: bold; cursor: pointer; font-size: 1rem;">
+                        Close
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', popupHtml);
+    }
+    
+    function closePopup() {
+        const popup = document.getElementById('weatherPopup');
+        if(popup) popup.remove();
+    }
+    
+    // Close popup with ESC key
+    document.addEventListener('keydown', function(e) {
+        if(e.key === 'Escape') closePopup();
+    });
+    
+    // Close popup when clicking outside
+    document.addEventListener('click', function(e) {
+        const popup = document.getElementById('weatherPopup');
+        if(popup && e.target === popup) closePopup();
+    });
+</script>
+
+{% endblock %}

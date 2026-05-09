@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Saved Forecasts</h2>
+
+{% if saved_forecasts %}
+    <table class="table table-bordered mt-4">
+        <thead>
+            <tr>
+                <th>Forecast Date</th>
+                <th>Max Temp (°C)</th>
+                <th>Min Temp (°C)</th>
+                <th>Saved On</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for forecast in saved_forecasts %}
+            <tr>
+                <td>{{ forecast[0] }}</td>
+                <td>{{ forecast[1] }}</td>
+                <td>{{ forecast[2] }}</td>
+                <td>{{ forecast[3] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="mt-4">No saved forecasts yet. Go to dashboard and save some!</p>
+    <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+{% endif %}
+{% endblock %}

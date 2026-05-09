@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-user-plus"></i> Create Account</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label><i class="fas fa-user"></i> Username:</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label><i class="fas fa-lock"></i> Password:</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label><i class="fas fa-envelope"></i> Email:</label>
+                        <input type="email" name="email" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label><i class="fas fa-city"></i> Select City:</label>
+                        <select name="city" class="form-control">
+                            <optgroup label="Telangana">
+                                <option value="Hyderabad">Hyderabad</option>
+                                <option value="Warangal">Warangal</option>
+                                <option value="Nizamabad">Nizamabad</option>
+                                <option value="Karimnagar">Karimnagar</option>
+                                <option value="Khammam">Khammam</option>
+                            </optgroup>
+                            <optgroup label="Andhra Pradesh">
+                                <option value="Kadapa">Kadapa (Cuddapah)</option>
+                                <option value="Rajampeta">Rajampeta</option>
+                                <option value="Pulivendula">Pulivendula</option>
+                                <option value="Tirupati">Tirupati</option>
+                                <option value="Nellore">Nellore</option>
+                                <option value="Kurnool">Kurnool</option>
+                                <option value="Anantapur">Anantapur</option>
+                                <option value="Vijayawada">Vijayawada</option>
+                                <option value="Visakhapatnam">Visakhapatnam</option>
+                                <option value="Guntur">Guntur</option>
+                                <option value="Ongole">Ongole</option>
+                            </optgroup>
+                            <optgroup label="Other Major Cities">
+                                <option value="Chennai">Chennai</option>
+                                <option value="Mumbai">Mumbai</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Bangalore">Bangalore</option>
+                                <option value="Kolkata">Kolkata</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-check"></i> Register
+                    </button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="/login">Already have an account? Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

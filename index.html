@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="text-center mt-5">
+    <div class="card p-5">
+        <h1 class="display-4">🌤️ Welcome to Weather Predictor!</h1>
+        <p class="lead">Get accurate 7-day weather forecasts with user authentication.</p>
+        <p>Supporting 25+ cities including <strong>Kadapa, Rajampeta, Pulivendula</strong> and more!</p>
+        
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <div class="stat-box">
+                    <div class="stat-icon">🌍</div>
+                    <div class="stat-value">25+</div>
+                    <div class="stat-label">Cities Supported</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-box">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-value">7 Days</div>
+                    <div class="stat-label">Forecast</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-box">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-value">Favorites</div>
+                    <div class="stat-label">Save Cities</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if not session.user_id %}
+            <div class="mt-4">
+                <a href="/register" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-plus"></i> Register Now
+                </a>
+                <a href="/login" class="btn btn-success btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+        {% else %}
+            <div class="mt-4">
+                <a href="/dashboard" class="btn btn-primary btn-lg">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
